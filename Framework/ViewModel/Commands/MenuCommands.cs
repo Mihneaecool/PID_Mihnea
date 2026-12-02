@@ -1154,8 +1154,107 @@ namespace Framework.ViewModel.Commands
 
         #endregion
 
+
         #region Morphological operations
+
+        private ICommand _colorOpeningCommand;
+
+        public ICommand ColorOpeningCommand
+        {
+            get
+            {
+                if (_colorOpeningCommand == null)
+                    _colorOpeningCommand =
+                        new RelayCommand(ColorOpening);
+
+                return _colorOpeningCommand;
+            }
+        }
+
+        private ICommand _colorClosingCommand;
+
+        public ICommand ColorClosingCommand
+        {
+            get
+            {
+                if (_colorClosingCommand == null)
+                    _colorClosingCommand =
+                        new RelayCommand(ColorClosing);
+
+                return _colorClosingCommand;
+            }
+        }
+
+        private void ColorOpening(object parameter)
+        {
+            ApplyColorMorphology(parameter, true);
+        }
+
+        private void ColorClosing(object parameter)
+        {
+            ApplyColorMorphology(parameter, false);
+        }
+
+        private void ApplyColorMorphology(object parameter, bool opening)
+        {
+            if (!IsImageLoaded())
+                return;
+
+            if (ColorInitialImage == null)
+            {
+                MessageBox.Show("Please load a color image!");
+                return;
+            }
+
+            List<string> labels = new List<string>
+    {
+        "Height (h)",
+        "Width (w)"
+    };
+
+            DialogWindow window = new DialogWindow(_mainVM, labels);
+            window.ShowDialog();
+
+            List<double> values = window.GetValues();
+
+            if (values == null || values.Count < 2)
+                return;
+
+            double height = values[0];
+            double width = values[1];
+
+            if (double.IsNaN(height) || double.IsInfinity(height) ||
+                double.IsNaN(width) || double.IsInfinity(width) ||
+                height <= 0 || width <= 0 ||
+                height > int.MaxValue || width > int.MaxValue ||
+                height != Math.Truncate(height) ||
+                width != Math.Truncate(width))
+            {
+                MessageBox.Show("Height and width must be positive integers!");
+                return;
+            }
+
+            int h = (int)height;
+            int w = (int)width;
+
+            ClearProcessedCanvas(parameter);
+
+            if (opening)
+            {
+                ColorProcessedImage =
+                    MorphologicalOperations.ColorOpening(
+                        ColorInitialImage, h, w);
+            }
+            else
+            {
+                ColorProcessedImage =
+                    MorphologicalOperations.ColorClosing(
+                        ColorInitialImage, h, w);
+            }
+        }
+
         #endregion
+
 
         #region Geometric transformations
 

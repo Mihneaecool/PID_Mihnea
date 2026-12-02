@@ -236,11 +236,21 @@
 
             </MenuItem>
 
+
             <MenuItem Header="Morphological operations"
-                      Background="{Binding Path=Theme.MenuItemBackgroundColor}"
-                      Foreground="{Binding Path=Theme.MenuItemForegroundColor}">
+                  Background="{Binding Path=Theme.MenuItemBackgroundColor}"
+                  Foreground="{Binding Path=Theme.MenuItemForegroundColor}">
+
+                <MenuItem Header="Color opening"
+                  Command="{Binding MenuCommands.ColorOpeningCommand}"
+                  CommandParameter="{Binding ElementName=processedImageCanvas}"/>
+
+                <MenuItem Header="Color closing"
+                  Command="{Binding MenuCommands.ColorClosingCommand}"
+                  CommandParameter="{Binding ElementName=processedImageCanvas}"/>
 
             </MenuItem>
+
 
             <MenuItem Header="Geometric transformations"
                       Background="{Binding Path=Theme.MenuItemBackgroundColor}"
